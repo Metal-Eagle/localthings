@@ -144,8 +144,11 @@ def _completion_minutes(rep):
     if total_s is None:
         return None
 
-    # Avoid the firmware bug where it freezes at 1 minute post-cycle
-    if rep.get("x.com.samsung.da.progress") == "Finish":
+    # Firmware freezes remainingTime at '00:01:00' once progress reaches
+    # 'Finish', and progress stays 'Finish' after the cycle -- even once a
+    # new program is selected. Only zero the frozen value, so the selected
+    # program's duration still shows before it is started.
+    if rep.get("x.com.samsung.da.progress") == "Finish" and total_s <= 60:
         return 0
 
     return math.ceil(total_s / 60)

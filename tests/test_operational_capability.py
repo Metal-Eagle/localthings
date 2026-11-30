@@ -114,6 +114,18 @@ class TestCompletionMinutes:
         }
         assert desc.rep_fn(rep) == 0
 
+    def test_completion_minutes_new_program_after_finish(self):
+        """progress stays 'Finish' after a cycle; selecting a new program
+        must still show its duration rather than 0."""
+        desc = next(e for e in OPERATIONAL_STATE.entities if e.key == "completion_minutes")
+        assert desc.rep_fn is not None
+        rep = {
+            "x.com.samsung.da.state": "Ready",
+            "x.com.samsung.da.progress": "Finish",
+            "x.com.samsung.da.remainingTime": "01:15:00",
+        }
+        assert desc.rep_fn(rep) == 75
+
     def test_completion_minutes_missing_or_invalid(self):
         desc = next(e for e in OPERATIONAL_STATE.entities if e.key == "completion_minutes")
         assert desc.rep_fn is not None
